@@ -42,7 +42,7 @@ body{font-family:'Segoe UI',sans-serif;background-color:#f8f9fa}
     <li class="nav-item"><a class="nav-link" href="#">Accueil</a></li>
     <li class="nav-item"><a class="nav-link" href="CV.pdf" target="_blank">CV</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Recherche</a></li>
-    <li class="nav-item"><a class="nav-link" href="#">Publications</a></li>
+    <li class="nav-item"><a class="nav-link" href="#publications">Publications</a></li>
     <li class="nav-item dropdown">
      <a class="nav-link dropdown-toggle" href="#" id="pedagogieDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Pédagogie</a>
      <ul class="dropdown-menu" aria-labelledby="pedagogieDropdown">
@@ -91,13 +91,11 @@ body{font-family:'Segoe UI',sans-serif;background-color:#f8f9fa}
  <a href="Ecoulements internes.pdf" download>Chap1</a>
  <a href="Ecoulements externes.pdf" download>Chap2</a>
  <a href="Ecoulement Comp Adia.pdf" download>Chap3</a>
- <!-- <a href="Ecoulement Comp Adia.pdf" download style="display:none">Chap3</a> -->
 </div>
 <div id="tdSubmenu" class="custom-submenu2">
  <a href="TD1.pdf" download>TD1</a>
  <a href="TD2.pdf" download>TD2</a>
  <a href="TD3.pdf" download>TD3</a>
-<!--  <a href="TD3.pdf" download style="display:none">TD3</a> -->
 </div>
 
 <!-- SOUS-MENU MASTER -->
@@ -114,11 +112,9 @@ body{font-family:'Segoe UI',sans-serif;background-color:#f8f9fa}
  <a href="TD2_Mécanique_des_fluides_avancée.pdf" download>📄 TD2</a>
  <a href="TD3_Mécanique des fluides avancée.pdf" download style="display:none">📄 TD3</a>
 </div>
-<!-- Le sous-menu TP utilise custom-submenu2, défini dans le CSS -->
 <div id="masterTpSubmenu" class="custom-submenu2">
  <a href="TP_Joukowski_ameliore.pdf" download>📄 TP1</a>
  <a href="TP_Solution_Blasius.pdf" download>📄 TP2</a>
- <!-- Remplacer ces noms par le vrai fichier TP3 lorsqu'il sera disponible -->
  <a href="#" style="display:none">📄 TP3</a>
 </div>
 
@@ -142,11 +138,17 @@ body{font-family:'Segoe UI',sans-serif;background-color:#f8f9fa}
  <div class="col-md-4 mb-4"><div class="card h-100"><div class="card-body"><h5>Nanofluides</h5><p>Transfert de chaleur, convection naturelle, analyse exergétique.</p></div></div></div>
  <div class="col-md-4 mb-4"><div class="card h-100"><div class="card-body"><h5>Simulation Numérique</h5><p>COMSOL, Fluent, MATLAB, Méthodes multiphysiques.</p></div></div></div>
 </div></div></section>
-<section class="py-5 bg-light"><div class="container"><h2 class="section-title">Dernières Publications</h2><ul class="list-group">
- <li class="list-group-item">Auteur(s), Titre de l'article, Nom de la revue, 2025.</li>
- <li class="list-group-item">Auteur(s), Titre de l'article, Nom de la revue, 2024.</li>
- <li class="list-group-item">Auteur(s), Titre de l'article, Nom de la revue, 2024.</li>
-</ul></div></section>
+
+<!-- SECTION PUBLICATIONS DYNAMIQUE -->
+<section class="py-5 bg-light" id="publications">
+ <div class="container">
+  <h2 class="section-title">Publications</h2>
+  <div id="pub-list" class="list-group">
+   <div class="list-group-item text-muted">Chargement des publications…</div>
+  </div>
+ </div>
+</section>
+
 <section class="py-5"><div class="container"><h2 class="section-title">Activités Pédagogiques</h2><div class="row">
  <div class="col-md-3"><div class="card"><div class="card-body text-center">Thermodynamique</div></div></div>
  <div class="col-md-3"><div class="card"><div class="card-body text-center">Transferts Thermiques</div></div></div>
@@ -159,6 +161,8 @@ body{font-family:'Segoe UI',sans-serif;background-color:#f8f9fa}
 <footer class="footer">© 2026 Pr. Abdellah Ousegui</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- SCRIPT MENUS DEROULANTS (existant) -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
  const licenceLink = document.getElementById('licenceLink');
@@ -236,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function() {
   toggle(tdSubmenu, () => positionRight(tdSubmenu, tdTrigger));
  });
 
- // MASTER : un seul gestionnaire pour masterLink
+ // MASTER
  masterLink.addEventListener('click', function(e) {
   e.preventDefault(); e.stopPropagation();
   submenu.style.display = 'none'; supportsSubmenu.style.display = 'none'; tdLicenceSubmenu.style.display = 'none';
@@ -293,5 +297,80 @@ document.addEventListener('DOMContentLoaded', function() {
  window.addEventListener('resize', repositionAll);
 });
 </script>
+
+<!-- SCRIPT PUBLICATIONS (lit works.bib) -->
+<script>
+function parseBibTeX(text) {
+  const entries = [];
+  // Enlève les commentaires éventuels et normalise les fins de ligne
+  text = text.replace(/\r\n/g, '\n');
+
+  // Chaque entrée commence par @type{key, ... } avec accolades équilibrées
+  const entryRegex = /@(\w+)\s*\{\s*([^,\s]+)\s*,/g;
+  let match;
+  while ((match = entryRegex.exec(text)) !== null) {
+    const type = match[1].toLowerCase();
+    const key = match[2].trim();
+    const startBody = entryRegex.lastIndex;
+    // On cherche l'accolade fermante correspondante en comptant les { et }
+    let depth = 1;
+    let i = startBody;
+    while (i < text.length && depth > 0) {
+      const ch = text[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    const body = text.slice(startBody, i - 1);
+    entryRegex.lastIndex = i;
+
+    const fields = {};
+    // Parse champ = {valeur} | "valeur" | nombre
+    const fieldRegex = /(\w+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)"|(\d+))/g;
+    let fm;
+    while ((fm = fieldRegex.exec(body)) !== null) {
+      const name = fm[1].toLowerCase();
+      let value = fm[2] !== undefined ? fm[2] : fm[3] !== undefined ? fm[3] : fm[4];
+      if (value === undefined) value = '';
+      fields[name] = value.replace(/\s+/g, ' ').trim();
+    }
+    entries.push({ type, key, ...fields });
+  }
+  return entries;
+}
+
+fetch('works.bib')
+  .then(r => {
+    if (!r.ok) throw new Error('Impossible de charger works.bib');
+    return r.text();
+  })
+  .then(text => {
+    const pubs = parseBibTeX(text);
+    const list = document.getElementById('pub-list');
+    if (!pubs.length) {
+      list.innerHTML = '<div class="list-group-item text-muted">Aucune publication trouvée dans works.bib.</div>';
+      return;
+    }
+    // Trier par année décroissante
+    pubs.sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));
+    list.innerHTML = '';
+    pubs.forEach(p => {
+      const li = document.createElement('li');
+      li.className = 'list-group-item';
+      const authors = p.author || '';
+      const title = p.title || 'Sans titre';
+      const journal = p.journal || p.booktitle || '';
+      const year = p.year || '';
+      li.innerHTML = `<strong>${title}</strong><br><small class="text-muted">${authors}${journal ? ' — ' + journal : ''}${year ? ', ' + year : ''}</small>`;
+      list.appendChild(li);
+    });
+  })
+  .catch(err => {
+    const list = document.getElementById('pub-list');
+    list.innerHTML = '<div class="list-group-item text-danger">Erreur : impossible de charger les publications (ouvrez la page via un serveur web, pas en double-clic local).</div>';
+    console.error(err);
+  });
+</script>
+
 </body>
 </html>
